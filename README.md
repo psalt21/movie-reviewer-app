@@ -1,38 +1,65 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Movie Reviewer
 
-## Getting Started
+An early-stage Next.js app for searching movies and, eventually, posting and reading reviews. Authentication and movie search work today; reviewing is not built yet.
 
-First, run the development server:
+## What works today
+
+- **Sign up** with username, email, and password. Passwords are hashed with bcrypt before being stored in MongoDB.
+- **Sign in** with email and password, or with Google or GitHub (NextAuth).
+- **Form validation** with Formik: valid email format, password 8–20 characters with no spaces, username 4–30 characters with no spaces, and password confirmation on sign-up. Server-side sign-in errors (unknown user, wrong password) are shown on the form.
+- **Protected pages.** The home and profile pages redirect to the login page when there is no session.
+- **Movie search API route** (`/api/movie-db-api`) that validates query parameters and proxies the [MoviesDatabase API on RapidAPI](https://rapidapi.com/SAdrian/api/moviesdatabase), dropping results that have no poster image.
+- **Home page** that renders movie poster cards. The query is currently hard-coded to a sample title search.
+
+## Not built yet
+
+- Writing, storing, or displaying reviews
+- A search box (the search term is hard-coded)
+- Profile page content (placeholder only)
+- Movie plot text (placeholder on the cards)
+- Automated tests
+
+## Tech stack
+
+Next.js 13 (Pages Router) · React 18 · TypeScript · Tailwind CSS · NextAuth.js · Mongoose / MongoDB · Formik · bcryptjs
+
+## Running locally
+
+Requires Node.js 18+ and a MongoDB database.
+
+```bash
+npm install
+```
+
+Create `.env.local` in the project root:
+
+```bash
+MONGODB_URI=<your MongoDB connection string>
+NEXTAUTH_SECRET=<random secret string>
+NEXTAUTH_URL=http://localhost:3000
+GOOGLE_ID=<Google OAuth client ID>
+GOOGLE_SECRET=<Google OAuth client secret>
+GITHUB_ID=<GitHub OAuth app client ID>
+GITHUB_SECRET=<GitHub OAuth app client secret>
+RAPID_API_KEY=<RapidAPI key with access to the MoviesDatabase API>
+```
+
+Then start the dev server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). Other scripts: `npm run build`, `npm run start`, `npm run lint`.
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+## Project layout
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
-
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
-
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+```
+src/
+  components/   Navbar, layouts, MovieSearch
+  pages/        index, login, register, profile
+  pages/api/    auth (NextAuth, signup) and movie-db-api
+  model/        Mongoose user schema
+  database/     MongoDB connection
+  lib/          form validation
+```
